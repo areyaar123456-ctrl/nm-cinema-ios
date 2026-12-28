@@ -12,7 +12,7 @@ struct DetailsView: View {
     @State private var loadingMoreEpisodes = false
     @State private var episodeError: String?
     @State private var expandSummary = false
-    @State private var activeTab = 0
+    @State private var activeTab = 0 // 0 = Episodes, 1 = More Like This
 
     var body: some View {
         ZStack(alignment: .top) {
@@ -73,7 +73,8 @@ struct DetailsView: View {
     private func heroHeader(detail: MediaDetail) -> some View {
         ZStack(alignment: .bottom) {
             CinemaArtwork(urlString: detail.item.art.isEmpty ? initialItem.art : detail.item.art, cornerRadius: 0)
-                .frame(maxWidth: .infinity, height: 260)
+                .frame(maxWidth: .infinity)
+                .frame(height: 260)
             LinearGradient(
                 colors: [Color.black.opacity(0.45), .clear, Color.black.opacity(0.75), CinemaTheme.bg],
                 startPoint: .top, endPoint: .bottom
@@ -103,6 +104,7 @@ struct DetailsView: View {
                 }
             }
 
+            // Primary White Play CTA
             if !detail.isSeries {
                 let mark = state.viewing.progress(for: info)
                 WhitePlayButton(title: mark.map { "Resume  ·  \(Catalog.formatTime($0.positionMs))" } ?? "Play") {
@@ -120,6 +122,7 @@ struct DetailsView: View {
                 }
             }
 
+            // Available Dubs / Audio languages strip
             if !detail.languages.isEmpty {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 7) {
@@ -136,6 +139,7 @@ struct DetailsView: View {
                 }
             }
 
+            // Action strip
             HStack(spacing: 0) {
                 Button {
                     state.viewing.toggleLike(info)

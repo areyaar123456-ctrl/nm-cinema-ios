@@ -328,7 +328,8 @@ private struct HeroSlideView: View {
 
         ZStack(alignment: .bottomLeading) {
             CinemaArtwork(urlString: shownArt, cornerRadius: 0)
-                .frame(maxWidth: .infinity, height: 460)
+                .frame(maxWidth: .infinity)
+                .frame(height: 460)
 
             LinearGradient(
                 colors: [.clear, Color.black.opacity(0.18), Color.black.opacity(0.75), CinemaTheme.bg],
