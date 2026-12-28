@@ -1,0 +1,65 @@
+name: Build iOS IPA (Unsigned)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'ios/**'
+      - '.github/workflows/ios-build.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-ipa:
+    runs-on: macos-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Generate app icon and fallback artwork
+        working-directory: ios
+        run: python3 scripts/generate_assets.py
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        working-directory: ios
+        run: xcodegen generate
+
+      - name: Build unsigned Release app for iOS device
+        working-directory: ios
+        run: |
+          xcodebuild \
+            -project NMCinema.xcodeproj \
+            -scheme NMCinema \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            ONLY_ACTIVE_ARCH=NO
+
+      - name: Package unsigned IPA
+        working-directory: ios
+        run: |
+          set -euo pipefail
+          rm -rf Payload NM-Cinema-iOS-2.0.0-unsigned.ipa
+          mkdir -p Payload
+          cp -r build/Build/Products/Release-iphoneos/NMCinema.app Payload/
+          zip -qry NM-Cinema-iOS-2.0.0-unsigned.ipa Payload
+          shasum -a 256 NM-Cinema-iOS-2.0.0-unsigned.ipa | tee NM-Cinema-iOS-2.0.0-unsigned.ipa.sha256
+          ls -lh NM-Cinema-iOS-2.0.0-unsigned.ipa
+
+      - name: Upload unsigned IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: NM-Cinema-iOS-2.0.0-unsigned
+          path: |
+            ios/NM-Cinema-iOS-2.0.0-unsigned.ipa
+            ios/NM-Cinema-iOS-2.0.0-unsigned.ipa.sha256
+          if-no-files-found: error
+          retention-days: 30
