@@ -198,15 +198,11 @@ struct PlayerSheet: View {
             }
         }
 
-        var ticks = 0
         timeObserver = avPlayer.addPeriodicTimeObserver(
-            forInterval: CMTime(seconds: 1, preferredTimescale: 1),
+            forInterval: CMTime(seconds: 10, preferredTimescale: 1),
             queue: .main
         ) { _ in
-            ticks += 1
-            if ticks % 10 == 0 {
-                Task { @MainActor in saveProgress(ended: false) }
-            }
+            Task { @MainActor in saveProgress(ended: false) }
         }
 
         avPlayer.play()

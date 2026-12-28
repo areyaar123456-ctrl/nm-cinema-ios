@@ -22,6 +22,7 @@ struct SearchView: View {
                 CinemaTheme.bg.ignoresSafeArea()
 
                 VStack(alignment: .leading, spacing: 10) {
+                    // Search Header
                     HStack(spacing: 10) {
                         ZStack {
                             RoundedRectangle(cornerRadius: 7, style: .continuous)
@@ -39,6 +40,7 @@ struct SearchView: View {
                     .padding(.horizontal, 16)
                     .padding(.top, 6)
 
+                    // Search field
                     HStack(spacing: 10) {
                         Image(systemName: "magnifyingglass")
                             .foregroundColor(CinemaTheme.muted)
@@ -67,6 +69,7 @@ struct SearchView: View {
                     .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(CinemaTheme.border, lineWidth: 0.9))
                     .padding(.horizontal, 16)
 
+                    // Provider filter chips
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 8) {
                             filterChip(title: "All", count: totalCount, color: nil, active: selectedFilter == nil) {
@@ -220,10 +223,11 @@ struct SearchView: View {
             var nextFeeds: [Int: [MediaItem]] = [:]
             var failures = 0
             let targets = state.providers
+            let service = state.service
             await withTaskGroup(of: (Int, [MediaItem]?).self) { group in
                 for provider in targets {
                     group.addTask {
-                        let hits = try? await state.service.search(query: term, provider: provider)
+                        let hits = try? await service.search(query: term, provider: provider)
                         return (provider.rawValue, hits)
                     }
                 }

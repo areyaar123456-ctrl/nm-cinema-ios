@@ -32,6 +32,7 @@ jobs:
       - name: Build unsigned Release app for iOS device
         working-directory: ios
         run: |
+          set -o pipefail
           xcodebuild \
             -project NMCinema.xcodeproj \
             -scheme NMCinema \
@@ -41,7 +42,30 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
-            ONLY_ACTIVE_ARCH=NO
+            ONLY_ACTIVE_ARCH=NO \
+            2>&1 | tee build.log
+
+      - name: Print compiler errors on failure
+        if: failure()
+        working-directory: ios
+        run: |
+          if [ -f build.log ]; then
+            echo "=== ERRORS ==="
+            grep -nE "(: error:|^error:|fatal error:|BUILD FAILED)" build.log | tail -n 100 || true
+            grep -nE "(: error:|^error:|fatal error:)" build.log | head -n 30 | while IFS= read -r line; do
+              escaped="${line//%/%25}"
+              echo "::error::${escaped}"
+            done || true
+          fi
+
+      - name: Upload build log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-build-log
+          path: ios/build.log
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Package unsigned IPA
         working-directory: ios
