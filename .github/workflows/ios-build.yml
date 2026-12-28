@@ -11,6 +11,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ios-build-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build-ipa:
     runs-on: macos-15-intel
@@ -23,7 +27,15 @@ jobs:
         run: python3 scripts/generate_assets.py
 
       - name: Install XcodeGen
-        run: brew install xcodegen
+        run: |
+          if ! command -v xcodegen >/dev/null 2>&1; then
+            curl -fsSL -o /tmp/xcodegen.zip https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip
+            unzip -q -o /tmp/xcodegen.zip -d /tmp
+            echo "/tmp/xcodegen/bin" >> "$GITHUB_PATH"
+            /tmp/xcodegen/bin/xcodegen --version
+          else
+            xcodegen --version
+          fi
 
       - name: Generate Xcode project
         working-directory: ios
